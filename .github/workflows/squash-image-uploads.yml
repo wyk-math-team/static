@@ -1,0 +1,30 @@
+name: Squash daily upload commits
+
+on:
+  schedule:
+    # 00:10 Asia/Hong_Kong (UTC+08:00) — just after the local calendar day ends.
+    - cron: '10 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: squash-daily-upload-commits
+  cancel-in-progress: false
+
+jobs:
+  squash-uploads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout full static repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Squash one calendar day of automated uploads into one commit
+        env:
+          TZ: Asia/Hong_Kong
+        run: python3 .github/scripts/squash_image_uploads.py --apply --push
